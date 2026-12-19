@@ -1,0 +1,1577 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Estúdio BACANA — Imagens, Vídeos e Voz. Monte pedidos de imagem e vídeo, junte arquivos, grave voz, crie roteiros e capas 4K, direto no navegador.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2a6b'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-size='34' font-weight='900' fill='%23f5b301' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<title>Estúdio BACANA — Imagens, Vídeos e Voz</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --azul:#0b2a6b; --azul2:#123f96; --azul-claro:#e8eefb;
+  --ouro:#f5b301; --ouro-escuro:#9a6d00;
+  --fundo:#eef1f8; --cartao:#ffffff; --texto:#16233f; --suave:#5a6a8a;
+  --borda:#d5ddef; --campo:#f7f9fe; --ok:#0e7a3d; --ok-fundo:#e5f5ec;
+  --aviso-fundo:#fff4d6; --aviso-borda:#e3b93c; --aviso-texto:#5c4700;
+  --erro:#b3261e; --sombra:0 10px 30px rgba(11,42,107,.10);
+  --raio:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --azul-claro:#16294f; --fundo:#0a1122; --cartao:#121d36; --texto:#eef2fc;
+    --suave:#a7b4d4; --borda:#2a3a5f; --campo:#0d1730; --ok:#4cc983; --ok-fundo:#123524;
+    --aviso-fundo:#3a2f08; --aviso-borda:#a8841a; --aviso-texto:#ffe9a8;
+    --erro:#ff8a80; --sombra:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--fundo); color:var(--texto);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px; line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+h1,h2,h3{font-family:"Archivo","Segoe UI",system-ui,sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+
+/* ---------- topo ---------- */
+.topo{
+  background:linear-gradient(135deg,#071c49 0%,var(--azul) 55%,var(--azul2) 100%);
+  color:#fff; padding:28px 18px 24px; position:relative; overflow:hidden;
+}
+.topo::after{
+  content:""; position:absolute; right:-70px; top:-70px; width:240px; height:240px;
+  border-radius:50%; border:34px solid rgba(245,179,1,.28); pointer-events:none;
+}
+.topo-inner{max-width:980px;margin:0 auto;position:relative;z-index:1}
+.marca{display:flex;align-items:center;gap:14px}
+.marca .selo{
+  flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:var(--ouro);
+  color:var(--azul);display:grid;place-items:center;font-size:32px;font-weight:900;
+  font-family:"Archivo","Arial Black",sans-serif; box-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.topo h1{font-size:clamp(24px,5.4vw,38px);font-weight:900;letter-spacing:-.01em}
+.topo h1 .ouro{color:var(--ouro)}
+.topo p{margin:10px 0 0;color:#cfdcf7;max-width:640px;font-size:16px}
+.topo .canal{margin-top:6px;font-size:14px;color:#9fb6e4;font-weight:600;letter-spacing:.02em}
+.selo-ilimitado{
+  margin-top:18px;background:rgba(255,255,255,.10);border:2px solid var(--ouro);
+  border-radius:16px;padding:15px 18px;max-width:760px;
+}
+.selo-ilimitado strong{display:block;color:var(--ouro);font-size:18px;line-height:1.3}
+.selo-ilimitado p{margin:6px 0 0;color:#e6edfd;font-size:15.5px;max-width:none}
+
+main{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+
+/* ---------- abas ---------- */
+.abas{
+  position:sticky;top:8px;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  background:var(--cartao);border:1px solid var(--borda);border-radius:20px;padding:8px;
+  box-shadow:var(--sombra);margin-bottom:18px;
+}
+.aba{
+  min-height:58px;border:2px solid transparent;border-radius:14px;background:transparent;
+  color:var(--suave);font-weight:800;font-size:16px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:6px 2px;
+}
+.aba svg{width:24px;height:24px}
+.aba[aria-selected="true"]{background:var(--azul);color:#fff;border-color:var(--azul)}
+.aba[aria-selected="true"] svg{color:var(--ouro)}
+.painel{display:none}
+.painel.ativo{display:block;animation:entra .25s ease}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.painel.ativo{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- cartões e campos ---------- */
+.cartao{
+  background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);
+  padding:22px 20px;margin-bottom:18px;box-shadow:var(--sombra);
+}
+.cartao h2{font-size:23px;font-weight:900}
+.cartao h2 .ouro{color:var(--ouro-escuro)}
+@media (prefers-color-scheme:dark){.cartao h2 .ouro{color:var(--ouro)}}
+.cartao .intro{color:var(--suave);margin:8px 0 18px}
+label.rotulo{display:block;font-weight:800;margin:18px 0 8px;font-size:16px}
+label.rotulo:first-of-type{margin-top:0}
+.ajuda{color:var(--suave);font-size:14.5px;margin:6px 0 0}
+textarea,input[type="text"],input[type="password"],select{
+  width:100%;background:var(--campo);border:2px solid var(--borda);border-radius:14px;
+  padding:14px 16px;min-height:54px;
+}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+textarea.pequeno{min-height:84px}
+textarea::placeholder,input::placeholder{color:var(--suave);opacity:.85}
+
+/* seletor de opções grandes */
+.seg{display:grid;gap:10px}
+.seg.cols2{grid-template-columns:1fr 1fr}
+.seg.cols4{grid-template-columns:repeat(4,1fr)}
+.seg button{
+  min-height:64px;border:2px solid var(--borda);border-radius:14px;background:var(--campo);
+  font-weight:800;font-size:17px;padding:8px 6px;line-height:1.25;
+}
+.seg button small{display:block;font-weight:600;color:var(--suave);font-size:13px;margin-top:2px}
+.seg button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.seg button[aria-pressed="true"] small{color:#cfdcf7}
+.forma{display:inline-block;border:2.5px solid currentColor;border-radius:4px;vertical-align:-4px;margin-right:8px}
+.forma.vert{width:15px;height:26px}
+.forma.horiz{width:28px;height:16px}
+
+/* envio de arquivos */
+.envio{
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  border:2.5px dashed var(--borda);border-radius:16px;padding:24px 16px;cursor:pointer;
+  background:var(--campo);min-height:96px;justify-content:center;
+}
+.envio:hover,.envio.arrastando{border-color:var(--ouro);background:var(--azul-claro)}
+.envio strong{font-size:17px}
+.envio span{color:var(--suave);font-size:14.5px}
+.envio svg{width:34px;height:34px;color:var(--azul2)}
+@media (prefers-color-scheme:dark){.envio svg{color:var(--ouro)}}
+input[type="file"].oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.miniaturas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:14px}
+.miniaturas:empty{display:none}
+.mini{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--borda);background:var(--campo)}
+.mini img{width:100%;height:104px;object-fit:cover;display:block}
+.mini .nome{font-size:12px;padding:6px 8px;color:var(--suave);word-break:break-all;line-height:1.3}
+.mini .tirar{
+  position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;border:none;
+  background:rgba(10,18,40,.82);color:#fff;font-size:19px;font-weight:800;line-height:1;
+  display:grid;place-items:center;
+}
+
+/* botões */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;
+  border-radius:16px;border:2px solid transparent;padding:12px 22px;font-weight:900;
+  font-size:17px;text-decoration:none;text-align:center;
+}
+.btn svg{width:22px;height:22px;flex:0 0 auto}
+.btn-principal{background:var(--ouro);color:#231a00;width:100%;font-size:19px;min-height:66px;box-shadow:0 8px 20px rgba(245,179,1,.35)}
+.btn-principal:hover{filter:brightness(1.05)}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-contorno{background:transparent;border-color:var(--borda);color:var(--texto)}
+.btn-perigo{background:transparent;border-color:var(--erro);color:var(--erro)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.linha-botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.linha-botoes .btn{flex:1 1 200px}
+.mt{margin-top:22px}
+
+/* avisos e resultados */
+.aviso{
+  border:2px solid var(--aviso-borda);background:var(--aviso-fundo);color:var(--aviso-texto);
+  border-radius:16px;padding:16px 18px;margin-bottom:18px;font-size:16px;
+}
+.aviso strong{display:block;font-size:17px;margin-bottom:4px}
+.aviso p{margin:0}
+.sucesso{
+  display:none;border:2px solid var(--ok);background:var(--ok-fundo);border-radius:16px;
+  padding:16px 18px;margin-top:16px;
+}
+.sucesso.visivel{display:block}
+.sucesso strong{color:var(--ok)}
+.sucesso ol{margin:8px 0 0;padding-left:22px}
+.sucesso li{margin:4px 0}
+.pedido-pronto{margin-top:16px;display:none}
+.pedido-pronto.visivel{display:block}
+.pedido-pronto textarea{min-height:170px;font-size:15px}
+.erro-msg{display:none;color:var(--erro);font-weight:700;margin-top:10px}
+.erro-msg.visivel{display:block}
+
+/* lista de montagem */
+.lista-montagem{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.lista-montagem:empty{display:none}
+.item-mont{
+  display:flex;align-items:center;gap:12px;border:1px solid var(--borda);border-radius:14px;
+  padding:10px 12px;background:var(--campo);min-width:0;
+}
+.item-mont .ordem{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--azul);color:#fff;
+  display:grid;place-items:center;font-weight:900;font-size:15px;
+}
+.item-mont .info{flex:1 1 auto;min-width:0}
+.item-mont .info .nome{font-weight:700;word-break:break-all;line-height:1.3}
+.item-mont .info .tipo{font-size:13px;color:var(--suave);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.item-mont .acoes{display:flex;gap:6px;flex:0 0 auto}
+.item-mont .acoes button{
+  width:42px;height:42px;border-radius:12px;border:2px solid var(--borda);background:var(--cartao);
+  font-size:17px;font-weight:900;display:grid;place-items:center;
+}
+.item-mont .acoes button.tirar{color:var(--erro)}
+canvas.previa{
+  width:100%;max-height:520px;object-fit:contain;background:#0a1430;border-radius:16px;
+  border:1px solid var(--borda);display:block;
+}
+video.previa,audio.previa{width:100%;border-radius:16px;display:block;margin-top:14px}
+audio.previa{height:54px}
+.barra-progresso{height:16px;border-radius:99px;background:var(--azul-claro);overflow:hidden;margin-top:16px;display:none}
+.barra-progresso.visivel{display:block}
+.barra-progresso div{height:100%;width:0;background:linear-gradient(90deg,var(--azul2),var(--ouro));transition:width .3s ease}
+.status{color:var(--suave);font-weight:700;margin-top:10px;min-height:1.4em}
+
+/* roteiro */
+.saida{margin-top:20px}
+.saida .cabeca{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.saida h3{font-size:18px;font-weight:900}
+.btn-copiar{min-height:46px;padding:8px 18px;font-size:15px;border-radius:12px}
+input[type="range"]{width:100%;min-height:44px;accent-color:var(--azul2)}
+.duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+details.github{
+  background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);
+  padding:6px 20px;box-shadow:var(--sombra);
+}
+details.github summary{
+  cursor:pointer;font-weight:900;font-size:18px;padding:16px 0;min-height:54px;
+  display:flex;align-items:center;
+}
+details.github ol{padding-left:22px;margin:0 0 14px}
+details.github li{margin:8px 0}
+details.github code{background:var(--azul-claro);padding:2px 8px;border-radius:8px;font-size:15px;word-break:break-all}
+footer{text-align:center;color:var(--suave);font-size:14.5px;padding:8px 16px 30px}
+#toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,90px);background:var(--azul);color:#fff;font-weight:800;
+  padding:14px 24px;border-radius:99px;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:60;
+  transition:transform .3s ease,opacity .3s ease;max-width:92vw;text-align:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+#toast.visivel{transform:translate(-50%,0);opacity:1;visibility:visible}
+@media (max-width:560px){
+  body{font-size:16.5px}
+  .cartao{padding:18px 15px}
+  .aba{font-size:14.5px;min-height:56px}
+  .seg.cols4{grid-template-columns:repeat(2,1fr)}
+  .duas-colunas{grid-template-columns:1fr}
+  .item-mont{flex-wrap:wrap}
+  .item-mont .acoes{margin-left:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-inner">
+    <div class="marca">
+      <div class="selo" aria-hidden="true">B</div>
+      <h1>Estúdio <span class="ouro">BACANA</span><br>Imagens, Vídeos e Voz</h1>
+    </div>
+    <p>Monte o pedido da imagem ou do vídeo, junte seus arquivos, grave a voz, crie o roteiro e a capa em 4K — tudo aqui, sem chave e sem complicação.</p>
+    <p class="canal">Canal BACANA • Professor Flávio Eustaquio das Graças</p>
+    <div class="selo-ilimitado">
+      <strong>Use à vontade: ferramentas ilimitadas, sem cadastro e sem chave</strong>
+      <p>O editor de capa, a montagem de vídeo, o roteiro e a montagem de pedidos deste estúdio são ilimitados e sem restrições — use quantas vezes quiser. Já a geração de imagens e vídeos por IA acontece no chat com o Muse e segue os limites da plataforma (por exemplo, no máximo 6 vídeos por pedido).</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <nav class="abas" role="tablist" aria-label="Áreas do estúdio">
+    <button class="aba" role="tab" id="aba-imagem" aria-selected="true" aria-controls="painel-imagem" data-tab="imagem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+      Imagem 4K
+    </button>
+    <button class="aba" role="tab" id="aba-video" aria-selected="false" aria-controls="painel-video" data-tab="video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3"/></svg>
+      Vídeo
+    </button>
+    <button class="aba" role="tab" id="aba-voz" aria-selected="false" aria-controls="painel-voz" data-tab="voz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+      Voz
+    </button>
+    <button class="aba" role="tab" id="aba-roteiro" aria-selected="false" aria-controls="painel-roteiro" data-tab="roteiro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+      Roteiro
+    </button>
+  </nav>
+
+  <!-- ================= IMAGEM ================= -->
+  <section class="painel ativo" id="painel-imagem" role="tabpanel" aria-labelledby="aba-imagem">
+    <div class="cartao">
+      <h2>Pedir uma <span class="ouro">imagem 4K</span></h2>
+      <p class="intro">Escreva o que você quer, envie fotos de referência se tiver, escolha o formato e toque no botão dourado. O pedido sai prontinho para colar no chat do Muse — é lá que a imagem é gerada e volta como arquivo pronto.</p>
+
+      <label class="rotulo" for="img-prompt">O que você quer na imagem?</label>
+      <textarea id="img-prompt" placeholder="Exemplo: o professor Flávio sorrindo em frente ao Congresso Nacional, céu azul, luz do fim da tarde, clima de esperança…"></textarea>
+
+      <label class="rotulo" for="img-refs-input">Imagens de referência (se tiver)</label>
+      <label class="envio" id="img-refs-area" for="img-refs-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Toque para enviar fotos de referência</strong>
+        <span>Rosto, lugar, cena ou estilo que a imagem deve seguir</span>
+      </label>
+      <input class="oculto" type="file" id="img-refs-input" accept="image/*" multiple>
+      <div class="miniaturas" id="img-refs-lista"></div>
+
+      <label class="rotulo">Formato da imagem</label>
+      <div class="seg cols2" data-grupo="imgFormato" role="group" aria-label="Formato da imagem">
+        <button type="button" data-valor="9:16" aria-pressed="true"><span class="forma vert" aria-hidden="true"></span>9:16 vertical<small>Shorts, TikTok, Reels e Kwai</small></button>
+        <button type="button" data-valor="16:9" aria-pressed="false"><span class="forma horiz" aria-hidden="true"></span>16:9 horizontal<small>YouTube e capa de vídeo</small></button>
+      </div>
+
+      <p class="erro-msg" id="img-erro">Escreva primeiro o que você quer na imagem.</p>
+      <button class="btn btn-principal mt" id="img-montar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Montar e copiar o pedido
+      </button>
+
+      <div class="sucesso" id="img-sucesso" role="status">
+        <strong>Pedido copiado!</strong>
+        <ol>
+          <li>Abra o chat do Muse e <strong>cole</strong> o pedido.</li>
+          <li><strong>Anexe as mesmas imagens</strong> de referência na mensagem.</li>
+          <li>Envie e receba o arquivo da imagem pronto aqui no chat.</li>
+        </ol>
+      </div>
+      <div class="pedido-pronto" id="img-pedido-caixa">
+        <label class="rotulo" for="img-pedido">Seu pedido pronto (se a cópia falhar, selecione e copie daqui)</label>
+        <textarea id="img-pedido" readonly></textarea>
+      </div>
+    </div>
+
+    <!-- Editor de capa -->
+    <div class="cartao" id="editor-capa">
+      <h2>Editor de <span class="ouro">capa 4K</span></h2>
+      <p class="intro">Envie uma foto, escreva o título e baixe a capa pronta em 4K (3840×2160 ou 2160×3840), em PNG ou JPG. Funciona direto no navegador, quantas vezes quiser.</p>
+
+      <label class="rotulo" for="capa-foto-input">Foto de fundo da capa</label>
+      <label class="envio" id="capa-foto-area" for="capa-foto-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <strong id="capa-foto-nome">Toque para enviar a foto</strong>
+        <span>Sem foto, a capa sai com fundo azul e dourado do canal</span>
+      </label>
+      <input class="oculto" type="file" id="capa-foto-input" accept="image/*">
+      <div class="linha-botoes" id="capa-foto-acoes" style="display:none">
+        <button class="btn btn-contorno" id="capa-foto-tirar" type="button">Tirar a foto</button>
+      </div>
+
+      <label class="rotulo" for="capa-titulo">Título da capa</label>
+      <textarea class="pequeno" id="capa-titulo" placeholder="Exemplo: BRASIL NO CENTRO DA VIRADA">BRASIL NO CENTRO DA VIRADA</textarea>
+
+      <label class="rotulo" for="capa-subtitulo">Texto menor (opcional)</label>
+      <input type="text" id="capa-subtitulo" placeholder="Exemplo: Episódio 1 • Canal BACANA" value="Canal BACANA • Professor Flávio">
+
+      <label class="rotulo">Formato da capa</label>
+      <div class="seg cols2" data-grupo="capaFormato" role="group" aria-label="Formato da capa">
+        <button type="button" data-valor="16:9" aria-pressed="true"><span class="forma horiz" aria-hidden="true"></span>16:9 horizontal<small>3840×2160 • YouTube</small></button>
+        <button type="button" data-valor="9:16" aria-pressed="false"><span class="forma vert" aria-hidden="true"></span>9:16 vertical<small>2160×3840 • Shorts e TikTok</small></button>
+      </div>
+
+      <div class="duas-colunas">
+        <div>
+          <label class="rotulo" for="capa-posicao">Posição do título</label>
+          <select id="capa-posicao">
+            <option value="baixo" selected>Embaixo</option>
+            <option value="centro">No centro</option>
+            <option value="topo">No topo</option>
+          </select>
+        </div>
+        <div>
+          <label class="rotulo" for="capa-cor">Cor do título</label>
+          <select id="capa-cor">
+            <option value="branco" selected>Branco com sombra</option>
+            <option value="ouro">Dourado</option>
+            <option value="azul">Azul BACANA</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="rotulo" for="capa-escurecer">Escurecer o fundo atrás do texto</label>
+      <input type="range" id="capa-escurecer" min="0" max="85" value="45">
+
+      <label class="rotulo" for="capa-zoom">Aproximar a foto (zoom)</label>
+      <input type="range" id="capa-zoom" min="100" max="220" value="100">
+
+      <label class="rotulo">Prévia da capa</label>
+      <canvas class="previa" id="capa-canvas" width="3840" height="2160" aria-label="Prévia da capa gerada"></canvas>
+      <p class="ajuda" id="capa-info">Tamanho final: 3840×2160 (4K horizontal).</p>
+
+      <div class="linha-botoes">
+        <button class="btn btn-azul" id="capa-baixar-png" type="button">Baixar capa PNG</button>
+        <button class="btn btn-contorno" id="capa-baixar-jpg" type="button">Baixar capa JPG</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VÍDEO ================= -->
+  <section class="painel" id="painel-video" role="tabpanel" aria-labelledby="aba-video">
+    <div class="cartao">
+      <h2>Pedir um <span class="ouro">vídeo por IA</span></h2>
+      <p class="intro">Descreva a cena e as falas, envie fotos de referência se tiver, escolha formato e duração. O botão dourado monta o pedido para colar no chat do Muse — é lá que o vídeo é gerado, dentro dos limites da plataforma (no máximo 6 vídeos por pedido).</p>
+
+      <label class="rotulo" for="vid-prompt">O que você quer no vídeo?</label>
+      <textarea id="vid-prompt" placeholder="Exemplo: os personagens emocionados na formatura aguardam a foto. O homem diz: “Estou muito orgulhoso do seu empenho.” O jovem responde: “Obrigado por acreditar sempre em mim, professor.”"></textarea>
+
+      <label class="rotulo" for="vid-refs-input">Imagens de referência (se tiver)</label>
+      <label class="envio" id="vid-refs-area" for="vid-refs-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Toque para enviar fotos de referência</strong>
+        <span>Rosto, lugar, cena ou estilo que o vídeo deve seguir</span>
+      </label>
+      <input class="oculto" type="file" id="vid-refs-input" accept="image/*" multiple>
+      <div class="miniaturas" id="vid-refs-lista"></div>
+
+      <label class="rotulo">Formato do vídeo</label>
+      <div class="seg cols2" data-grupo="vidFormato" role="group" aria-label="Formato do vídeo">
+        <button type="button" data-valor="9:16" aria-pressed="true"><span class="forma vert" aria-hidden="true"></span>9:16 vertical<small>Shorts, TikTok, Reels e Kwai</small></button>
+        <button type="button" data-valor="16:9" aria-pressed="false"><span class="forma horiz" aria-hidden="true"></span>16:9 horizontal<small>YouTube</small></button>
+      </div>
+
+      <label class="rotulo">Duração do vídeo</label>
+      <div class="seg cols4" data-grupo="vidDuracao" role="group" aria-label="Duração do vídeo">
+        <button type="button" data-valor="5" aria-pressed="false">5 seg.</button>
+        <button type="button" data-valor="10" aria-pressed="true">10 seg.</button>
+        <button type="button" data-valor="15" aria-pressed="false">15 seg.</button>
+        <button type="button" data-valor="30" aria-pressed="false">30 seg.</button>
+      </div>
+
+      <p class="erro-msg" id="vid-erro">Descreva primeiro o que você quer no vídeo.</p>
+      <button class="btn btn-principal mt" id="vid-montar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Montar e copiar o pedido
+      </button>
+
+      <div class="sucesso" id="vid-sucesso" role="status">
+        <strong>Pedido copiado!</strong>
+        <ol>
+          <li>Abra o chat do Muse e <strong>cole</strong> o pedido.</li>
+          <li><strong>Anexe as mesmas imagens</strong> de referência na mensagem.</li>
+          <li>Envie e receba o arquivo do vídeo pronto aqui no chat.</li>
+        </ol>
+      </div>
+      <div class="pedido-pronto" id="vid-pedido-caixa">
+        <label class="rotulo" for="vid-pedido">Seu pedido pronto (se a cópia falhar, selecione e copie daqui)</label>
+        <textarea id="vid-pedido" readonly></textarea>
+      </div>
+    </div>
+
+    <!-- Montar vídeo local -->
+    <div class="cartao" id="montar-video">
+      <h2>Montar vídeo <span class="ouro">com seus arquivos</span></h2>
+      <p class="intro">Junte vídeos e fotos na ordem que quiser, acrescente um áudio de fundo (narração ou música) e exporte o resultado. A montagem acontece aqui no seu navegador, sem limite de uso e sem enviar nada para fora.</p>
+
+      <label class="rotulo" for="mont-input">Arquivos da montagem</label>
+      <label class="envio" id="mont-area" for="mont-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Toque para enviar vídeos, fotos e áudios</strong>
+        <span>Vídeos e fotos entram na sequência; o áudio vira a trilha de fundo</span>
+      </label>
+      <input class="oculto" type="file" id="mont-input" accept="video/*,image/*,audio/*" multiple>
+      <div class="lista-montagem" id="mont-lista"></div>
+      <p class="ajuda" id="mont-ajuda">Nenhum arquivo ainda. Envie pelo menos um vídeo ou uma foto para montar.</p>
+
+      <label class="rotulo">Formato do vídeo final</label>
+      <div class="seg cols2" data-grupo="montFormato" role="group" aria-label="Formato do vídeo final">
+        <button type="button" data-valor="9:16" aria-pressed="true"><span class="forma vert" aria-hidden="true"></span>9:16 vertical<small>Shorts, TikTok, Reels e Kwai</small></button>
+        <button type="button" data-valor="16:9" aria-pressed="false"><span class="forma horiz" aria-hidden="true"></span>16:9 horizontal<small>YouTube</small></button>
+      </div>
+
+      <div class="duas-colunas">
+        <div>
+          <label class="rotulo" for="mont-seg-foto">Tempo de cada foto</label>
+          <select id="mont-seg-foto">
+            <option value="2">2 segundos</option>
+            <option value="3">3 segundos</option>
+            <option value="4" selected>4 segundos</option>
+            <option value="5">5 segundos</option>
+            <option value="8">8 segundos</option>
+          </select>
+        </div>
+        <div>
+          <label class="rotulo" for="mont-qualidade">Qualidade da exportação</label>
+          <select id="mont-qualidade">
+            <option value="720" selected>720p — mais leve e rápido</option>
+            <option value="1080">1080p — Full HD</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="rotulo" for="mont-titulo">Título sobre o vídeo (opcional)</label>
+      <input type="text" id="mont-titulo" placeholder="Exemplo: UM BRINDE AO AMOR">
+
+      <label class="rotulo">Prévia da montagem</label>
+      <canvas class="previa" id="mont-canvas" width="720" height="1280" aria-label="Prévia da montagem de vídeo"></canvas>
+
+      <div class="barra-progresso" id="mont-progresso-caixa"><div id="mont-progresso"></div></div>
+      <p class="status" id="mont-status" role="status"></p>
+      <p class="erro-msg" id="mont-erro"></p>
+
+      <div class="linha-botoes">
+        <button class="btn btn-azul" id="mont-exportar" type="button">Exportar vídeo montado</button>
+        <button class="btn btn-perigo" id="mont-cancelar" type="button" style="display:none">Cancelar exportação</button>
+      </div>
+
+      <div id="mont-resultado" style="display:none">
+        <label class="rotulo">Vídeo pronto</label>
+        <video class="previa" id="mont-video-final" controls playsinline></video>
+        <div class="linha-botoes">
+          <a class="btn btn-principal" id="mont-baixar" href="#" download="video-bacana.webm">Baixar o vídeo montado</a>
+        </div>
+        <p class="ajuda">O arquivo sai no formato que o seu navegador grava (geralmente WebM, que o YouTube e as redes aceitam). Se precisar de MP4, peça a conversão no chat do Muse.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VOZ ================= -->
+  <section class="painel" id="painel-voz" role="tabpanel" aria-labelledby="aba-voz">
+    <div class="aviso" role="note">
+      <strong>Aviso importante sobre a ElevenLabs</strong>
+      <p>A chave da ElevenLabs guardada com o Muse <strong>não entra automaticamente neste app</strong> — por segurança, ela fica no cofre e nenhum site consegue pegá-la sozinho. Para narrar ou clonar voz <strong>sem colar chave nenhuma</strong>, basta pedir a narração no chat do Muse, que já tem a ElevenLabs conectada: cole o texto lá e receba o áudio pronto. Nesta aba, sem chave, você grava ou envia a sua voz e ouve uma prévia simples do navegador.</p>
+    </div>
+
+    <div class="cartao">
+      <h2>Pedir a <span class="ouro">narração no chat</span></h2>
+      <p class="intro">Escreva o texto da narração e monte o pedido. Cole no chat do Muse e receba o áudio com qualidade ElevenLabs, sem precisar de chave aqui.</p>
+
+      <label class="rotulo" for="voz-texto">Texto da narração</label>
+      <textarea id="voz-texto" placeholder="Exemplo: Atenção, Brasil! Hoje o canal BACANA explica, com calma e com fatos, o que mudou para o trabalhador…"></textarea>
+
+      <label class="rotulo" for="voz-estilo">Estilo da voz</label>
+      <select id="voz-estilo">
+        <option value="voz masculina firme e acolhedora, ritmo de professor explicando" selected>Professor explicando — firme e acolhedora</option>
+        <option value="voz de locutor de notícias, clara e pausada">Locutor de notícias — clara e pausada</option>
+        <option value="voz animada e empolgada, ritmo rápido de rede social">Animada — ritmo de rede social</option>
+        <option value="voz calma e emotiva, para mensagem de fé e esperança">Calma e emotiva — fé e esperança</option>
+        <option value="minha voz clonada, a partir do áudio que vou anexar">Minha voz clonada (anexo o áudio no chat)</option>
+      </select>
+
+      <p class="erro-msg" id="voz-erro">Escreva primeiro o texto da narração.</p>
+      <button class="btn btn-principal mt" id="voz-montar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Montar e copiar o pedido de narração
+      </button>
+
+      <div class="sucesso" id="voz-sucesso" role="status">
+        <strong>Pedido copiado!</strong>
+        <ol>
+          <li>Abra o chat do Muse e <strong>cole</strong> o pedido.</li>
+          <li>Se escolheu voz clonada, <strong>anexe um áudio da sua voz</strong> na mensagem.</li>
+          <li>Envie e receba o arquivo de áudio pronto para montar o vídeo.</li>
+        </ol>
+      </div>
+      <div class="pedido-pronto" id="voz-pedido-caixa">
+        <label class="rotulo" for="voz-pedido">Seu pedido pronto (se a cópia falhar, selecione e copie daqui)</label>
+        <textarea id="voz-pedido" readonly></textarea>
+      </div>
+
+      <div class="linha-botoes">
+        <button class="btn btn-contorno" id="voz-previa" type="button">Ouvir prévia simples do navegador</button>
+        <button class="btn btn-contorno" id="voz-previa-parar" type="button">Parar a prévia</button>
+      </div>
+      <p class="ajuda">A prévia usa a voz do próprio aparelho, só para conferir o texto e o ritmo. A narração de verdade, com qualidade ElevenLabs, sai pelo chat do Muse.</p>
+    </div>
+
+    <div class="cartao">
+      <h2>Gravar ou enviar <span class="ouro">a sua voz</span></h2>
+      <p class="intro">Grave falando no microfone ou envie um áudio que você já tem. Depois baixe o arquivo para usar na montagem do vídeo ou anexar no chat para clonagem.</p>
+
+      <div class="linha-botoes">
+        <button class="btn btn-azul" id="voz-gravar" type="button">Começar a gravar</button>
+        <button class="btn btn-perigo" id="voz-parar" type="button" style="display:none">Parar a gravação</button>
+      </div>
+      <p class="status" id="voz-grav-status" role="status"></p>
+
+      <label class="rotulo" for="voz-audio-input">Ou envie um áudio pronto</label>
+      <label class="envio" for="voz-audio-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="15" r="3"/></svg>
+        <strong>Toque para enviar um arquivo de áudio</strong>
+        <span>MP3, WAV, M4A, OGG ou WebM</span>
+      </label>
+      <input class="oculto" type="file" id="voz-audio-input" accept="audio/*">
+
+      <div id="voz-audio-caixa" style="display:none">
+        <label class="rotulo" id="voz-audio-nome">Seu áudio</label>
+        <audio class="previa" id="voz-audio" controls></audio>
+        <div class="linha-botoes">
+          <a class="btn btn-azul" id="voz-audio-baixar" href="#" download="minha-voz.webm">Baixar este áudio</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>Usar minha chave da ElevenLabs <span class="ouro">(opcional)</span></h2>
+      <p class="intro">Só para quem quiser gerar direto daqui colando a própria chave. Ela fica apenas nesta aba do navegador, não é salva nem enviada para nenhum outro lugar além da ElevenLabs. Se o navegador bloquear a chamada direta, use o pedido pelo chat do Muse, que sempre funciona.</p>
+
+      <label class="rotulo" for="voz-chave">Chave da ElevenLabs (opcional)</label>
+      <input type="password" id="voz-chave" placeholder="Cole a chave aqui, só se quiser usar" autocomplete="off">
+      <p class="ajuda">Nunca compartilhe a sua chave com ninguém e não a cole em sites que você não conhece.</p>
+
+      <label class="rotulo" for="voz-id">ID da voz na ElevenLabs</label>
+      <input type="text" id="voz-id" placeholder="Cole o ID da voz da sua conta ElevenLabs" autocomplete="off">
+
+      <div class="linha-botoes">
+        <button class="btn btn-contorno" id="voz-gerar-chave" type="button">Gerar narração com minha chave</button>
+      </div>
+      <p class="status" id="voz-chave-status" role="status"></p>
+      <div id="voz-chave-resultado" style="display:none">
+        <audio class="previa" id="voz-chave-audio" controls></audio>
+        <div class="linha-botoes">
+          <a class="btn btn-azul" id="voz-chave-baixar" href="#" download="narracao-elevenlabs.mp3">Baixar a narração</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROTEIRO ================= -->
+  <section class="painel" id="painel-roteiro" role="tabpanel" aria-labelledby="aba-roteiro">
+    <div class="cartao">
+      <h2>Criar <span class="ouro">roteiro, descrição e legenda</span></h2>
+      <p class="intro">Informe o tema e os detalhes principais. O estúdio monta um roteiro falado, a descrição do YouTube e a legenda das redes sociais, prontos para copiar e ajustar do seu jeito. Use quantas vezes quiser.</p>
+
+      <label class="rotulo" for="rot-tema">Tema do vídeo</label>
+      <input type="text" id="rot-tema" placeholder="Exemplo: fim da escala 6x1 e a nova jornada de trabalho">
+
+      <label class="rotulo" for="rot-detalhes">Detalhes e fatos principais</label>
+      <textarea id="rot-detalhes" placeholder="Escreva os fatos que não podem faltar, um por linha. Exemplo:&#10;Dois dias de folga por semana, sem corte no salário&#10;Vale a partir de dezembro de 2026&#10;Beneficia milhões de trabalhadores"></textarea>
+
+      <div class="duas-colunas">
+        <div>
+          <label class="rotulo" for="rot-tipo">Tipo de vídeo</label>
+          <select id="rot-tipo">
+            <option value="curto" selected>Vídeo curto (Shorts, TikTok, Reels)</option>
+            <option value="longo">Vídeo longo do YouTube</option>
+            <option value="live">Abertura de live</option>
+          </select>
+        </div>
+        <div>
+          <label class="rotulo" for="rot-objetivo">Objetivo</label>
+          <select id="rot-objetivo">
+            <option value="informar" selected>Informar com fatos</option>
+            <option value="explicar">Explicar como professor</option>
+            <option value="convocar">Convocar para se inscrever</option>
+            <option value="celebrar">Celebrar uma conquista</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="erro-msg" id="rot-erro">Escreva primeiro o tema do vídeo.</p>
+      <button class="btn btn-principal mt" id="rot-gerar" type="button">Gerar roteiro, descrição e legenda</button>
+
+      <div id="rot-resultados" style="display:none">
+        <div class="saida">
+          <div class="cabeca">
+            <h3>Roteiro falado</h3>
+            <button class="btn btn-azul btn-copiar" type="button" data-copiar="rot-texto">Copiar roteiro</button>
+          </div>
+          <textarea id="rot-texto" style="min-height:260px"></textarea>
+        </div>
+        <div class="saida">
+          <div class="cabeca">
+            <h3>Descrição do YouTube</h3>
+            <button class="btn btn-azul btn-copiar" type="button" data-copiar="rot-descricao">Copiar descrição</button>
+          </div>
+          <textarea id="rot-descricao" style="min-height:200px"></textarea>
+        </div>
+        <div class="saida">
+          <div class="cabeca">
+            <h3>Legenda para TikTok, Instagram, Facebook e Kwai</h3>
+            <button class="btn btn-azul btn-copiar" type="button" data-copiar="rot-legenda">Copiar legenda</button>
+          </div>
+          <textarea id="rot-legenda" style="min-height:160px"></textarea>
+        </div>
+        <div class="linha-botoes">
+          <button class="btn btn-contorno" id="rot-copiar-tudo" type="button">Copiar tudo junto</button>
+        </div>
+        <p class="ajuda">Confira os fatos antes de publicar e ajuste as palavras do seu jeito — o roteiro é um ponto de partida, a voz é sua.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao" id="regras-estudio" aria-labelledby="regras-titulo">
+    <h2 id="regras-titulo">Regras do <span class="ouro">Estúdio BACANA</span></h2>
+    <p class="intro">As regras aqui são simples e valem para as ferramentas deste estúdio:</p>
+    <ul style="margin:0;padding-left:22px">
+      <li style="margin:8px 0"><strong>Uso livre e ilimitado das ferramentas do estúdio</strong> — editor de capa, montagem de vídeo, roteiro e montagem de pedidos.</li>
+      <li style="margin:8px 0"><strong>Sem cadastro e sem chave</strong> para usar as ferramentas do estúdio.</li>
+      <li style="margin:8px 0"><strong>Sem limite de uso:</strong> pode criar quantas capas, montagens, roteiros e pedidos quiser, quantas vezes quiser.</li>
+      <li style="margin:8px 0">A geração de imagens e vídeos por IA é um <strong>serviço separado</strong>, que acontece no chat com o Muse e segue os limites próprios da plataforma (por exemplo, no máximo 6 vídeos por pedido). As regras do estúdio valem para o estúdio; a geração no chat continua com os limites dela.</li>
+    </ul>
+  </section>
+
+  <details class="github" id="publicar-github">
+    <summary>Como publicar este estúdio no GitHub Pages</summary>
+    <ol>
+      <li>Toque no botão abaixo para baixar o arquivo <code>index.html</code> deste estúdio. Ele é o site inteiro, num arquivo só.</li>
+      <li>Entre na sua conta do GitHub e abra o repositório onde o site vai ficar.</li>
+      <li>Toque em <strong>Add file → Upload files</strong>, envie o <code>index.html</code> e confirme em <strong>Commit changes</strong>.</li>
+      <li>No repositório, abra <strong>Settings → Pages</strong>, em <em>Branch</em> escolha <code>main</code> e a pasta <code>/ (root)</code>, e salve.</li>
+      <li>Em alguns minutos o GitHub mostra o endereço do site publicado. É só abrir e usar no celular, no tablet e no PC.</li>
+    </ol>
+    <div class="linha-botoes" style="margin-bottom:18px">
+      <button class="btn btn-azul" id="baixar-site" type="button">Baixar este site (index.html)</button>
+    </div>
+  </details>
+</main>
+
+<footer>
+  Estúdio BACANA — Imagens, Vídeos e Voz • Canal BACANA, Professor Flávio Eustaquio das Graças<br>
+  As ferramentas deste estúdio rodam no seu navegador e podem ser usadas à vontade.
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("visivel");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("visivel");},3400);
+}
+function copiarTexto(texto){
+  function reserva(){
+    var ta=document.createElement("textarea");
+    ta.value=texto; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(texto).then(function(){return true;},function(){return reserva();});
+  }
+  return Promise.resolve(reserva());
+}
+function mostrarErro(id,mostrar){ $(id).classList.toggle("visivel",!!mostrar); }
+
+/* ---------- abas ---------- */
+var abas=document.querySelectorAll(".aba");
+abas.forEach(function(aba){
+  aba.addEventListener("click",function(){
+    abas.forEach(function(a){a.setAttribute("aria-selected","false");});
+    aba.setAttribute("aria-selected","true");
+    document.querySelectorAll(".painel").forEach(function(p){p.classList.remove("ativo");});
+    $("painel-"+aba.getAttribute("data-tab")).classList.add("ativo");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ---------- seletores de opções ---------- */
+var escolhas={imgFormato:"9:16",vidFormato:"9:16",vidDuracao:"10",capaFormato:"16:9",montFormato:"9:16"};
+document.querySelectorAll(".seg").forEach(function(seg){
+  var grupo=seg.getAttribute("data-grupo");
+  seg.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      seg.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed","false");});
+      btn.setAttribute("aria-pressed","true");
+      escolhas[grupo]=btn.getAttribute("data-valor");
+      if(grupo==="capaFormato") desenharCapa();
+      if(grupo==="montFormato") prepararCanvasMontagem();
+    });
+  });
+});
+function formatoTexto(f){
+  return f==="9:16" ? "9:16 vertical (Shorts, TikTok, Reels e Kwai)" : "16:9 horizontal (YouTube)";
+}
+
+/* ---------- imagens de referência ---------- */
+function criarReferencias(prefixo){
+  var estado={arquivos:[]};
+  var input=$(prefixo+"-refs-input"), lista=$(prefixo+"-refs-lista"), area=$(prefixo+"-refs-area");
+  function renderizar(){
+    lista.innerHTML="";
+    estado.arquivos.forEach(function(item,indice){
+      var div=document.createElement("div"); div.className="mini";
+      var img=document.createElement("img"); img.src=item.url; img.alt="Referência: "+item.file.name;
+      var nome=document.createElement("div"); nome.className="nome"; nome.textContent=item.file.name;
+      var tirar=document.createElement("button");
+      tirar.type="button"; tirar.className="tirar"; tirar.textContent="×";
+      tirar.setAttribute("aria-label","Remover "+item.file.name);
+      tirar.addEventListener("click",function(){
+        URL.revokeObjectURL(item.url);
+        estado.arquivos.splice(indice,1); renderizar();
+      });
+      div.appendChild(img); div.appendChild(tirar); div.appendChild(nome);
+      lista.appendChild(div);
+    });
+  }
+  function adicionar(files){
+    Array.prototype.forEach.call(files,function(file){
+      if(file.type.indexOf("image/")!==0) return;
+      estado.arquivos.push({file:file,url:URL.createObjectURL(file)});
+    });
+    renderizar();
+  }
+  input.addEventListener("change",function(){ adicionar(input.files); input.value=""; });
+  ["dragover","dragenter"].forEach(function(ev){
+    area.addEventListener(ev,function(e){e.preventDefault();area.classList.add("arrastando");});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    area.addEventListener(ev,function(e){e.preventDefault();area.classList.remove("arrastando");});
+  });
+  area.addEventListener("drop",function(e){
+    if(e.dataTransfer && e.dataTransfer.files) adicionar(e.dataTransfer.files);
+  });
+  estado.nomes=function(){ return estado.arquivos.map(function(i){return i.file.name;}); };
+  return estado;
+}
+var imgRefs=criarReferencias("img");
+var vidRefs=criarReferencias("vid");
+function linhaReferencias(nomes){
+  if(!nomes.length) return "Imagens de referência: nenhuma. Crie a cena a partir da descrição.";
+  return "Imagens de referência: "+nomes.length+" imagem(ns) anexada(s) nesta mensagem ("+nomes.join(", ")+"). Use como referência de rosto, lugar, cena e estilo.";
+}
+function entregarPedido(prefixo,texto){
+  $(prefixo+"-pedido").value=texto;
+  $(prefixo+"-pedido-caixa").classList.add("visivel");
+  copiarTexto(texto).then(function(ok){
+    $(prefixo+"-sucesso").classList.add("visivel");
+    toast(ok ? "Pedido copiado! Cole no chat do Muse." : "Pedido montado! Copie do campo abaixo.");
+  });
+}
+
+/* ---------- pedido de imagem ---------- */
+$("img-montar").addEventListener("click",function(){
+  var prompt=$("img-prompt").value.trim();
+  if(!prompt){ mostrarErro("img-erro",true); $("img-prompt").focus(); return; }
+  mostrarErro("img-erro",false);
+  var texto=[
+    "Muse, cria uma imagem para mim, por favor.",
+    "",
+    "O que eu quero na imagem:",
+    prompt,
+    "",
+    "Formato: "+formatoTexto(escolhas.imgFormato),
+    linhaReferencias(imgRefs.nomes()),
+    "",
+    "Qualidade: 4K, a melhor possível, sem texto nem marca d'água na imagem. Quando ficar pronta, me manda o arquivo da imagem aqui no chat."
+  ].join("\n");
+  entregarPedido("img",texto);
+});
+
+/* ---------- pedido de vídeo ---------- */
+$("vid-montar").addEventListener("click",function(){
+  var prompt=$("vid-prompt").value.trim();
+  if(!prompt){ mostrarErro("vid-erro",true); $("vid-prompt").focus(); return; }
+  mostrarErro("vid-erro",false);
+  var texto=[
+    "Muse, cria um vídeo para mim, por favor.",
+    "",
+    "O que eu quero no vídeo:",
+    prompt,
+    "",
+    "Formato: "+formatoTexto(escolhas.vidFormato),
+    "Duração: "+escolhas.vidDuracao+" segundos",
+    linhaReferencias(vidRefs.nomes()),
+    "",
+    "Qualidade: a melhor possível, sem texto nem marca d'água na imagem — as legendas e o acabamento eu faço na montagem do Estúdio BACANA. Quando ficar pronto, me manda o arquivo do vídeo aqui no chat."
+  ].join("\n");
+  entregarPedido("vid",texto);
+});
+
+/* ---------- pedido de narração + prévia do navegador ---------- */
+$("voz-montar").addEventListener("click",function(){
+  var textoNarracao=$("voz-texto").value.trim();
+  if(!textoNarracao){ mostrarErro("voz-erro",true); $("voz-texto").focus(); return; }
+  mostrarErro("voz-erro",false);
+  var estilo=$("voz-estilo").value;
+  var clonada=estilo.indexOf("clonada")>-1;
+  var texto=[
+    "Muse, cria uma narração para mim, por favor, usando a ElevenLabs que já está conectada com você.",
+    "",
+    "Texto da narração:",
+    textoNarracao,
+    "",
+    "Estilo da voz: "+estilo+".",
+    clonada ? "Anexei nesta mensagem um áudio da minha voz para a clonagem." : "Sem clonagem desta vez.",
+    "",
+    "Quando ficar pronta, me manda o arquivo de áudio aqui no chat, para eu montar o vídeo no Estúdio BACANA."
+  ].join("\n");
+  entregarPedido("voz",texto);
+});
+$("voz-previa").addEventListener("click",function(){
+  var texto=$("voz-texto").value.trim();
+  if(!texto){ mostrarErro("voz-erro",true); $("voz-texto").focus(); return; }
+  mostrarErro("voz-erro",false);
+  if(!("speechSynthesis" in window)){ toast("Este navegador não tem prévia de voz."); return; }
+  window.speechSynthesis.cancel();
+  var fala=new SpeechSynthesisUtterance(texto);
+  fala.lang="pt-BR"; fala.rate=0.98;
+  var vozes=window.speechSynthesis.getVoices();
+  for(var i=0;i<vozes.length;i++){
+    if(vozes[i].lang && vozes[i].lang.toLowerCase().indexOf("pt")===0){ fala.voice=vozes[i]; break; }
+  }
+  window.speechSynthesis.speak(fala);
+  toast("Tocando a prévia simples do navegador…");
+});
+$("voz-previa-parar").addEventListener("click",function(){
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+if("speechSynthesis" in window) window.speechSynthesis.getVoices();
+
+/* ---------- gravar / enviar voz ---------- */
+var gravador=null, pedacos=[], fluxoMic=null, gravInicio=0, gravRelogio=null;
+function mostrarAudio(url,nome,arquivoDownload){
+  $("voz-audio-caixa").style.display="block";
+  $("voz-audio-nome").textContent=nome;
+  $("voz-audio").src=url;
+  var baixar=$("voz-audio-baixar");
+  baixar.href=url; baixar.setAttribute("download",arquivoDownload);
+}
+$("voz-gravar").addEventListener("click",function(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==="undefined"){
+    $("voz-grav-status").textContent="Este navegador não permite gravar aqui. Grave no aplicativo do celular e envie o arquivo abaixo.";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(fluxo){
+    fluxoMic=fluxo; pedacos=[];
+    gravador=new MediaRecorder(fluxo);
+    gravador.ondataavailable=function(e){ if(e.data && e.data.size) pedacos.push(e.data); };
+    gravador.onstop=function(){
+      var tipo=gravador.mimeType||"audio/webm";
+      var blob=new Blob(pedacos,{type:tipo});
+      var ext=tipo.indexOf("mp4")>-1 ? "m4a" : (tipo.indexOf("ogg")>-1 ? "ogg" : "webm");
+      mostrarAudio(URL.createObjectURL(blob),"Sua gravação","minha-voz."+ext);
+      $("voz-grav-status").textContent="Gravação pronta. Ouça abaixo e baixe o arquivo se quiser.";
+      if(fluxoMic) fluxoMic.getTracks().forEach(function(t){t.stop();});
+      clearInterval(gravRelogio);
+      $("voz-gravar").style.display=""; $("voz-parar").style.display="none";
+    };
+    gravador.start();
+    gravInicio=Date.now();
+    $("voz-gravar").style.display="none"; $("voz-parar").style.display="";
+    $("voz-grav-status").textContent="Gravando… 0s — fale com calma, perto do microfone.";
+    gravRelogio=setInterval(function(){
+      var s=Math.floor((Date.now()-gravInicio)/1000);
+      $("voz-grav-status").textContent="Gravando… "+s+"s — toque em parar quando terminar.";
+    },500);
+  }).catch(function(){
+    $("voz-grav-status").textContent="Não consegui abrir o microfone. Confira a permissão do navegador ou envie um áudio pronto abaixo.";
+  });
+});
+$("voz-parar").addEventListener("click",function(){
+  if(gravador && gravador.state!=="inactive") gravador.stop();
+});
+$("voz-audio-input").addEventListener("change",function(){
+  var file=this.files && this.files[0];
+  if(!file) return;
+  mostrarAudio(URL.createObjectURL(file),"Áudio enviado: "+file.name,file.name);
+  this.value="";
+});
+
+/* ---------- ElevenLabs com chave opcional ---------- */
+$("voz-gerar-chave").addEventListener("click",function(){
+  var chave=$("voz-chave").value.trim();
+  var vozId=$("voz-id").value.trim();
+  var texto=$("voz-texto").value.trim();
+  var status=$("voz-chave-status");
+  if(!texto){ mostrarErro("voz-erro",true); $("voz-texto").focus(); status.textContent="Escreva o texto da narração lá em cima primeiro."; return; }
+  if(!chave){ status.textContent="Cole a sua chave da ElevenLabs para usar esta opção — ou peça a narração no chat do Muse, sem chave."; $("voz-chave").focus(); return; }
+  if(!vozId){ status.textContent="Cole o ID da voz da sua conta ElevenLabs."; $("voz-id").focus(); return; }
+  status.textContent="Gerando a narração na ElevenLabs…";
+  $("voz-gerar-chave").disabled=true;
+  fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(vozId),{
+    method:"POST",
+    headers:{"xi-api-key":chave,"Content-Type":"application/json","Accept":"audio/mpeg"},
+    body:JSON.stringify({text:texto,model_id:"eleven_multilingual_v2"})
+  }).then(function(resp){
+    if(!resp.ok) throw new Error("HTTP "+resp.status);
+    return resp.blob();
+  }).then(function(blob){
+    var url=URL.createObjectURL(blob);
+    $("voz-chave-resultado").style.display="block";
+    $("voz-chave-audio").src=url;
+    $("voz-chave-baixar").href=url;
+    status.textContent="Narração pronta! Ouça e baixe abaixo.";
+  }).catch(function(erro){
+    status.textContent="Não consegui gerar direto daqui ("+erro.message+"). O navegador pode bloquear a chamada direta, ou a chave/ID podem estar errados. O caminho que sempre funciona: monte o pedido acima e cole no chat do Muse.";
+  }).then(function(){ $("voz-gerar-chave").disabled=false; });
+});
+
+/* ---------- roteiro ---------- */
+function linhasDetalhes(){
+  return $("rot-detalhes").value.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+}
+function hashtagsDoTema(tema){
+  var base=["#BACANA","#ProfessorFlavio","#Brasil","#Democracia"];
+  var palavras=tema.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9\s]/g," ").split(/\s+/)
+    .filter(function(p){return p.length>4;}).slice(0,3)
+    .map(function(p){return "#"+p;});
+  return base.concat(palavras).join(" ");
+}
+$("rot-gerar").addEventListener("click",function(){
+  var tema=$("rot-tema").value.trim();
+  if(!tema){ mostrarErro("rot-erro",true); $("rot-tema").focus(); return; }
+  mostrarErro("rot-erro",false);
+  var detalhes=linhasDetalhes();
+  var tipo=$("rot-tipo").value, objetivo=$("rot-objetivo").value;
+  var temaFrase=tema.charAt(0).toLowerCase()+tema.slice(1);
+  var ganchos={
+    informar:"Atenção, Brasil! Hoje eu te conto, com fatos, o que você precisa saber sobre "+temaFrase+".",
+    explicar:"Vem comigo, que hoje o professor explica sem complicação: "+temaFrase+".",
+    convocar:"Se você ainda não segue o canal BACANA, presta atenção neste vídeo sobre "+temaFrase+" — e já se inscreve para não perder os próximos.",
+    celebrar:"Hoje é dia de comemorar, Brasil! Vamos falar de "+temaFrase+" e do que isso significa para o nosso povo."
+  };
+  var blocos=detalhes.length ? detalhes : ["[Escreva aqui o fato principal, com a fonte oficial]"];
+  var roteiro=[];
+  roteiro.push("GANCHO (primeiros segundos)");
+  roteiro.push(ganchos[objetivo]);
+  roteiro.push("");
+  if(tipo==="longo"){
+    roteiro.push("ABERTURA");
+    roteiro.push("Eu sou o professor Flávio Eustaquio das Graças, este é o canal BACANA, e hoje o assunto é "+temaFrase+". Fica comigo até o fim, porque no final eu junto tudo e te mostro o que isso muda na sua vida.");
+    roteiro.push("");
+    blocos.forEach(function(d,i){
+      roteiro.push("PARTE "+(i+1));
+      roteiro.push(d+".");
+      roteiro.push("[Explique com calma, mostre a imagem ou o documento na tela e cite a fonte oficial.]");
+      roteiro.push("");
+    });
+    roteiro.push("FECHAMENTO");
+    roteiro.push("Resumindo: "+temaFrase+" é assunto sério e mexe com a vida de muita gente. Se este vídeo te ajudou a entender, deixa o like, compartilha com quem precisa saber e se inscreve no canal BACANA. Democracia, verdade e fé — até o próximo vídeo!");
+  }else if(tipo==="live"){
+    roteiro.push("ABERTURA DA LIVE");
+    roteiro.push("Boa noite, Brasil! Eu sou o professor Flávio, canal BACANA ao vivo com vocês. O tema de hoje é "+temaFrase+". Vai chegando, deixa o like e escreve no chat de que cidade você está assistindo.");
+    roteiro.push("");
+    roteiro.push("ROTEIRO DA CONVERSA");
+    blocos.forEach(function(d,i){ roteiro.push((i+1)+". "+d+"."); });
+    roteiro.push("");
+    roteiro.push("FECHAMENTO");
+    roteiro.push("Obrigado a todo mundo que ficou até aqui. Se inscreve no canal BACANA, ativa o sininho e compartilha esta live. Democracia, verdade e fé!");
+  }else{
+    roteiro.push("DESENVOLVIMENTO");
+    blocos.forEach(function(d){ roteiro.push(d+"."); });
+    roteiro.push("");
+    roteiro.push("FECHAMENTO");
+    roteiro.push("É isso, Brasil: informação com fonte e sem enrolação. Segue o canal BACANA e se inscreve no YouTube para receber os próximos vídeos. Democracia, verdade e fé!");
+  }
+  var descricao=[
+    tema.toUpperCase()+" | Canal BACANA",
+    "",
+    "Neste vídeo, o professor Flávio Eustaquio das Graças explica "+temaFrase+", com fatos e fontes oficiais.",
+    "",
+    "Neste vídeo você vai ver:"
+  ].concat(blocos.map(function(d){return "• "+d;})).concat([
+    "",
+    "Inscreva-se no canal BACANA e ative o sininho para receber os próximos vídeos.",
+    "Compartilhe com quem precisa dessa informação.",
+    "",
+    hashtagsDoTema(tema)
+  ]).join("\n");
+  var legenda=[
+    tema.charAt(0).toUpperCase()+tema.slice(1)+" 🇧🇷",
+    "",
+    blocos[0]+".",
+    "Assista até o fim e compartilhe com quem precisa saber!",
+    "",
+    "Segue o BACANA e se inscreve no YouTube: Professor Flávio Eustaquio das Graças.",
+    "Democracia, verdade e fé.",
+    "",
+    hashtagsDoTema(tema)
+  ].join("\n");
+  $("rot-texto").value=roteiro.join("\n");
+  $("rot-descricao").value=descricao;
+  $("rot-legenda").value=legenda;
+  $("rot-resultados").style.display="block";
+  toast("Roteiro, descrição e legenda prontos!");
+  $("rot-resultados").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.querySelectorAll("[data-copiar]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var campo=$(btn.getAttribute("data-copiar"));
+    copiarTexto(campo.value).then(function(ok){
+      toast(ok ? "Copiado! É só colar onde quiser." : "Selecione o texto e copie manualmente.");
+    });
+  });
+});
+$("rot-copiar-tudo").addEventListener("click",function(){
+  var tudo="ROTEIRO\n"+$("rot-texto").value+"\n\nDESCRIÇÃO DO YOUTUBE\n"+$("rot-descricao").value+"\n\nLEGENDA\n"+$("rot-legenda").value;
+  copiarTexto(tudo).then(function(ok){ toast(ok ? "Tudo copiado!" : "Selecione os textos e copie manualmente."); });
+});
+
+/* ---------- editor de capa 4K ---------- */
+var capaFoto=null;
+function quebrarTexto(ctx,texto,larguraMax){
+  var palavras=texto.split(/\s+/).filter(Boolean), linhas=[], atual="";
+  palavras.forEach(function(p){
+    var teste=atual ? atual+" "+p : p;
+    if(ctx.measureText(teste).width>larguraMax && atual){ linhas.push(atual); atual=p; }
+    else atual=teste;
+  });
+  if(atual) linhas.push(atual);
+  return linhas.length ? linhas : [""];
+}
+function desenharFundoPadrao(ctx,W,H){
+  var g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#071c49"); g.addColorStop(.55,"#0b2a6b"); g.addColorStop(1,"#123f96");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="rgba(245,179,1,.35)"; ctx.lineWidth=Math.round(W*.028);
+  ctx.beginPath(); ctx.arc(W*.94,H*.06,W*.17,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle="rgba(245,179,1,.18)";
+  ctx.beginPath(); ctx.arc(W*.04,H*.96,W*.13,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle="rgba(245,179,1,.9)";
+  ctx.fillRect(0,H*.965,W,H*.035);
+}
+function desenharCapa(){
+  var canvas=$("capa-canvas"), ctx=canvas.getContext("2d");
+  var vertical=escolhas.capaFormato==="9:16";
+  var W=vertical?2160:3840, H=vertical?3840:2160;
+  if(canvas.width!==W||canvas.height!==H){ canvas.width=W; canvas.height=H; }
+  $("capa-info").textContent="Tamanho final: "+W+"×"+H+(vertical?" (4K vertical).":" (4K horizontal).");
+  if(capaFoto){
+    var zoom=Number($("capa-zoom").value)/100;
+    var escala=Math.max(W/capaFoto.naturalWidth,H/capaFoto.naturalHeight)*zoom;
+    var dw=capaFoto.naturalWidth*escala, dh=capaFoto.naturalHeight*escala;
+    ctx.fillStyle="#0b2a6b"; ctx.fillRect(0,0,W,H);
+    ctx.drawImage(capaFoto,(W-dw)/2,(H-dh)/2,dw,dh);
+  }else{
+    desenharFundoPadrao(ctx,W,H);
+  }
+  var escurecer=Number($("capa-escurecer").value)/100;
+  var posicao=$("capa-posicao").value;
+  if(escurecer>0){
+    var g2;
+    if(posicao==="topo"){ g2=ctx.createLinearGradient(0,0,0,H*.62); g2.addColorStop(0,"rgba(4,12,34,"+escurecer+")"); g2.addColorStop(1,"rgba(4,12,34,0)"); }
+    else if(posicao==="centro"){ g2=ctx.createLinearGradient(0,H*.18,0,H*.82); g2.addColorStop(0,"rgba(4,12,34,0)"); g2.addColorStop(.5,"rgba(4,12,34,"+escurecer+")"); g2.addColorStop(1,"rgba(4,12,34,0)"); }
+    else { g2=ctx.createLinearGradient(0,H*.38,0,H); g2.addColorStop(0,"rgba(4,12,34,0)"); g2.addColorStop(1,"rgba(4,12,34,"+Math.min(1,escurecer+.18)+")"); }
+    ctx.fillStyle=g2; ctx.fillRect(0,0,W,H);
+  }
+  /* selo BACANA */
+  var selo=W*.052;
+  ctx.fillStyle="#f5b301";
+  var sx=W*.045, sy=H*.04, sr=selo*.22;
+  ctx.beginPath();
+  ctx.moveTo(sx+sr,sy); ctx.lineTo(sx+selo-sr,sy); ctx.quadraticCurveTo(sx+selo,sy,sx+selo,sy+sr);
+  ctx.lineTo(sx+selo,sy+selo-sr); ctx.quadraticCurveTo(sx+selo,sy+selo,sx+selo-sr,sy+selo);
+  ctx.lineTo(sx+sr,sy+selo); ctx.quadraticCurveTo(sx,sy+selo,sx,sy+selo-sr);
+  ctx.lineTo(sx,sy+sr); ctx.quadraticCurveTo(sx,sy,sx+sr,sy); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#0b2a6b"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="900 "+Math.round(selo*.62)+"px Archivo, 'Arial Black', Arial, sans-serif";
+  ctx.fillText("B",sx+selo/2,sy+selo/2+selo*.03);
+  ctx.textAlign="left";
+  ctx.font="900 "+Math.round(selo*.52)+"px Archivo, Arial, sans-serif";
+  ctx.fillStyle="#ffffff"; ctx.shadowColor="rgba(0,0,0,.55)"; ctx.shadowBlur=selo*.12;
+  ctx.fillText("BACANA",sx+selo*1.25,sy+selo/2+selo*.02);
+  ctx.shadowBlur=0;
+  /* título */
+  var titulo=($("capa-titulo").value.trim()||"TÍTULO DA CAPA").toUpperCase();
+  var subtitulo=$("capa-subtitulo").value.trim();
+  var margem=W*.07, larguraTexto=W-margem*2;
+  var tamanho=Math.round((vertical?W:H)*.105);
+  var linhas;
+  do{
+    ctx.font="900 "+tamanho+"px Archivo, 'Arial Black', Arial, sans-serif";
+    linhas=quebrarTexto(ctx,titulo,larguraTexto);
+    if(linhas.length<=4) break;
+    tamanho=Math.round(tamanho*.88);
+  }while(tamanho>60);
+  var alturaLinha=tamanho*1.08;
+  var alturaSub=subtitulo?Math.round(tamanho*.42):0;
+  var alturaTotal=linhas.length*alturaLinha+(subtitulo?alturaSub*1.7:0);
+  var y;
+  if(posicao==="topo") y=H*.16;
+  else if(posicao==="centro") y=(H-alturaTotal)/2;
+  else y=H*.93-alturaTotal;
+  /* faixa dourada */
+  ctx.fillStyle="#f5b301";
+  ctx.fillRect(margem,y-tamanho*.34,W*.14,Math.max(10,tamanho*.09));
+  var cor=$("capa-cor").value;
+  ctx.fillStyle=cor==="ouro"?"#f5b301":(cor==="azul"?"#7fb0ff":"#ffffff");
+  ctx.textAlign="left"; ctx.textBaseline="top";
+  ctx.shadowColor="rgba(0,0,0,.65)"; ctx.shadowBlur=tamanho*.09; ctx.shadowOffsetY=tamanho*.03;
+  linhas.forEach(function(linha,i){ ctx.fillText(linha,margem,y+i*alturaLinha); });
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  if(subtitulo){
+    ctx.font="700 "+alturaSub+"px Archivo, Arial, sans-serif";
+    ctx.fillStyle="#f5b301";
+    ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=alturaSub*.18;
+    ctx.fillText(subtitulo,margem,y+linhas.length*alturaLinha+alturaSub*.55);
+    ctx.shadowBlur=0;
+  }
+}
+$("capa-foto-input").addEventListener("change",function(){
+  var file=this.files && this.files[0];
+  if(!file) return;
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    capaFoto=img;
+    $("capa-foto-nome").textContent="Foto enviada: "+file.name+" (toque para trocar)";
+    $("capa-foto-acoes").style.display="flex";
+    desenharCapa();
+    toast("Foto colocada na capa!");
+  };
+  img.onerror=function(){ toast("Não consegui abrir esta foto. Tente outra."); };
+  img.src=url;
+  this.value="";
+});
+$("capa-foto-tirar").addEventListener("click",function(){
+  capaFoto=null;
+  $("capa-foto-nome").textContent="Toque para enviar a foto";
+  $("capa-foto-acoes").style.display="none";
+  desenharCapa();
+});
+["capa-titulo","capa-subtitulo","capa-posicao","capa-cor","capa-escurecer","capa-zoom"].forEach(function(id){
+  $(id).addEventListener("input",desenharCapa);
+  $(id).addEventListener("change",desenharCapa);
+});
+function baixarCapa(tipo){
+  desenharCapa();
+  var canvas=$("capa-canvas");
+  var nome="capa-bacana-4k-"+canvas.width+"x"+canvas.height+(tipo==="image/png"?".png":".jpg");
+  canvas.toBlob(function(blob){
+    if(!blob){ toast("Não consegui gerar a capa. Tente de novo."); return; }
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download=nome;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    toast("Capa 4K baixada: "+nome);
+  },tipo,0.92);
+}
+$("capa-baixar-png").addEventListener("click",function(){baixarCapa("image/png");});
+$("capa-baixar-jpg").addEventListener("click",function(){baixarCapa("image/jpeg");});
+
+/* ---------- montar vídeo com arquivos locais ---------- */
+var montItens=[], montSeq=0, exportando=false, cancelarExport=false;
+function tipoDoArquivo(file){
+  if(file.type.indexOf("video/")===0) return "video";
+  if(file.type.indexOf("image/")===0) return "imagem";
+  if(file.type.indexOf("audio/")===0) return "audio";
+  return null;
+}
+function rotuloTipo(t){ return t==="video"?"Vídeo":(t==="imagem"?"Foto":"Áudio de fundo"); }
+function renderizarMontagem(){
+  var lista=$("mont-lista"); lista.innerHTML="";
+  montItens.forEach(function(item,indice){
+    var div=document.createElement("div"); div.className="item-mont";
+    var ordem=document.createElement("div"); ordem.className="ordem"; ordem.textContent=String(indice+1);
+    var info=document.createElement("div"); info.className="info";
+    var nome=document.createElement("div"); nome.className="nome"; nome.textContent=item.file.name;
+    var tipo=document.createElement("div"); tipo.className="tipo";
+    tipo.textContent=rotuloTipo(item.tipo)+(item.tipo==="video"&&item.duracao?" • "+item.duracao.toFixed(1).replace(".",",")+"s":"");
+    info.appendChild(nome); info.appendChild(tipo);
+    var acoes=document.createElement("div"); acoes.className="acoes";
+    function botao(texto,rotulo,acao,classe){
+      var b=document.createElement("button"); b.type="button"; b.textContent=texto;
+      b.setAttribute("aria-label",rotulo); if(classe) b.className=classe;
+      b.addEventListener("click",acao); return b;
+    }
+    acoes.appendChild(botao("↑","Mover para cima",function(){
+      if(indice>0){ var t=montItens[indice-1]; montItens[indice-1]=montItens[indice]; montItens[indice]=t; renderizarMontagem(); }
+    }));
+    acoes.appendChild(botao("↓","Mover para baixo",function(){
+      if(indice<montItens.length-1){ var t=montItens[indice+1]; montItens[indice+1]=montItens[indice]; montItens[indice]=t; renderizarMontagem(); }
+    }));
+    acoes.appendChild(botao("×","Remover "+item.file.name,function(){
+      URL.revokeObjectURL(item.url); montItens.splice(indice,1); renderizarMontagem();
+    },"tirar"));
+    div.appendChild(ordem); div.appendChild(info); div.appendChild(acoes);
+    lista.appendChild(div);
+  });
+  var visuais=montItens.filter(function(i){return i.tipo!=="audio";}).length;
+  var audios=montItens.filter(function(i){return i.tipo==="audio";}).length;
+  $("mont-ajuda").textContent=montItens.length
+    ? visuais+" item(ns) na sequência"+(audios?" e "+audios+" áudio(s) de fundo.":" — sem áudio de fundo, o som dos vídeos é mantido.")+" Use as setas para mudar a ordem."
+    : "Nenhum arquivo ainda. Envie pelo menos um vídeo ou uma foto para montar.";
+  desenharPreviaMontagem();
+}
+$("mont-input").addEventListener("change",function(){
+  var files=Array.prototype.slice.call(this.files||[]);
+  this.value="";
+  files.forEach(function(file){
+    var tipo=tipoDoArquivo(file);
+    if(!tipo) return;
+    var item={id:++montSeq,file:file,tipo:tipo,url:URL.createObjectURL(file),duracao:0,img:null};
+    montItens.push(item);
+    if(tipo==="video"){
+      var v=document.createElement("video");
+      v.preload="metadata"; v.muted=true; v.src=item.url;
+      v.onloadedmetadata=function(){ item.duracao=isFinite(v.duration)?v.duration:0; renderizarMontagem(); };
+    }
+    if(tipo==="imagem"){
+      var img=new Image();
+      img.onload=function(){ item.img=img; desenharPreviaMontagem(); };
+      img.src=item.url;
+    }
+  });
+  renderizarMontagem();
+  if(files.length) toast("Arquivo(s) adicionado(s) à montagem.");
+});
+function dimensoesMontagem(){
+  var q=Number($("mont-qualidade").value);
+  return escolhas.montFormato==="9:16" ? {w:q,h:Math.round(q*16/9)} : {w:Math.round(q*16/9),h:q};
+}
+function prepararCanvasMontagem(){
+  var d=dimensoesMontagem(), canvas=$("mont-canvas");
+  canvas.width=d.w; canvas.height=d.h;
+  desenharPreviaMontagem();
+}
+$("mont-qualidade").addEventListener("change",prepararCanvasMontagem);
+$("mont-titulo").addEventListener("input",desenharPreviaMontagem);
+function desenharCobertura(ctx,fonte,sw,sh,W,H,zoomExtra){
+  var escala=Math.max(W/sw,H/sh)*(zoomExtra||1);
+  var dw=sw*escala, dh=sh*escala;
+  ctx.drawImage(fonte,(W-dw)/2,(H-dh)/2,dw,dh);
+}
+function desenharTituloMontagem(ctx,W,H){
+  var titulo=$("mont-titulo").value.trim();
+  if(!titulo) return;
+  var tamanho=Math.round(W*.062);
+  ctx.font="900 "+tamanho+"px Archivo, 'Arial Black', Arial, sans-serif";
+  var linhas=quebrarTexto(ctx,titulo.toUpperCase(),W*.88).slice(0,2);
+  var alturaLinha=tamanho*1.12, alturaFaixa=linhas.length*alturaLinha+tamanho*.7;
+  ctx.fillStyle="rgba(4,12,34,.62)";
+  ctx.fillRect(0,H-alturaFaixa-H*.035,W,alturaFaixa);
+  ctx.fillStyle="#f5b301";
+  ctx.fillRect(0,H-alturaFaixa-H*.035,W,Math.max(4,tamanho*.09));
+  ctx.fillStyle="#ffffff"; ctx.textAlign="center"; ctx.textBaseline="top";
+  linhas.forEach(function(linha,i){
+    ctx.fillText(linha,W/2,H-alturaFaixa-H*.035+tamanho*.38+i*alturaLinha);
+  });
+  ctx.textAlign="left";
+}
+function desenharPreviaMontagem(){
+  if(exportando) return;
+  var canvas=$("mont-canvas"); if(!canvas) return;
+  var ctx=canvas.getContext("2d"), W=canvas.width, H=canvas.height;
+  desenharFundoPadrao(ctx,W,H);
+  var primeiro=montItens.filter(function(i){return i.tipo!=="audio";})[0];
+  if(primeiro && primeiro.tipo==="imagem" && primeiro.img){
+    desenharCobertura(ctx,primeiro.img,primeiro.img.naturalWidth,primeiro.img.naturalHeight,W,H,1);
+  }else if(primeiro && primeiro.tipo==="video"){
+    var v=document.createElement("video");
+    v.muted=true; v.playsInline=true; v.preload="auto"; v.src=primeiro.url;
+    v.onloadeddata=function(){
+      try{ v.currentTime=Math.min(0.1,(v.duration||1)/2); }catch(e){}
+    };
+    v.onseeked=function(){
+      if(exportando) return;
+      desenharCobertura(ctx,v,v.videoWidth,v.videoHeight,W,H,1);
+      desenharTituloMontagem(ctx,W,H);
+    };
+  }else{
+    ctx.fillStyle="#ffffff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="900 "+Math.round(W*.055)+"px Archivo, Arial, sans-serif";
+    var linhas=quebrarTexto(ctx,"Envie vídeos e fotos para montar o seu vídeo aqui",W*.82);
+    linhas.forEach(function(linha,i){
+      ctx.fillText(linha,W/2,H/2+(i-(linhas.length-1)/2)*W*.075);
+    });
+    ctx.textAlign="left";
+  }
+  desenharTituloMontagem(ctx,W,H);
+}
+function esperar(ms){ return new Promise(function(r){setTimeout(r,ms);}); }
+$("mont-cancelar").addEventListener("click",function(){ cancelarExport=true; });
+$("mont-exportar").addEventListener("click",function(){
+  if(exportando) return;
+  var visuais=montItens.filter(function(i){return i.tipo!=="audio";});
+  var audios=montItens.filter(function(i){return i.tipo==="audio";});
+  var erro=$("mont-erro");
+  if(!visuais.length){
+    erro.textContent="Envie pelo menos um vídeo ou uma foto para montar.";
+    erro.classList.add("visivel"); return;
+  }
+  erro.classList.remove("visivel");
+  if(typeof MediaRecorder==="undefined" || !$("mont-canvas").captureStream){
+    erro.textContent="Este navegador não consegue exportar vídeo aqui. Tente no Chrome do celular ou do PC, ou peça a montagem no chat do Muse.";
+    erro.classList.add("visivel"); return;
+  }
+  exportarMontagem(visuais,audios);
+});
+async function exportarMontagem(visuais,audios){
+  exportando=true; cancelarExport=false;
+  var canvas=$("mont-canvas"), ctx=canvas.getContext("2d");
+  var d=dimensoesMontagem(); canvas.width=d.w; canvas.height=d.h;
+  var W=d.w, H=d.h;
+  var segFoto=Number($("mont-seg-foto").value);
+  var total=visuais.reduce(function(s,i){return s+(i.tipo==="imagem"?segFoto:(i.duracao||5));},0);
+  var decorrido=0;
+  var status=$("mont-status"), barraCaixa=$("mont-progresso-caixa"), barra=$("mont-progresso");
+  $("mont-exportar").disabled=true;
+  $("mont-cancelar").style.display="";
+  $("mont-resultado").style.display="none";
+  barraCaixa.classList.add("visivel"); barra.style.width="0%";
+  status.textContent="Preparando a exportação… deixe esta aba aberta até terminar.";
+
+  var audioCtx=null, destinoAudio=null;
+  var videoEl=document.createElement("video");
+  videoEl.playsInline=true; videoEl.crossOrigin="anonymous";
+  var audioEl=document.createElement("audio");
+  var trilhas=[];
+  try{
+    var fluxoCanvas=canvas.captureStream(30);
+    fluxoCanvas.getVideoTracks().forEach(function(t){trilhas.push(t);});
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      audioCtx=new AC();
+      destinoAudio=audioCtx.createMediaStreamDestination();
+      [videoEl,audioEl].forEach(function(el){
+        try{
+          var fonte=audioCtx.createMediaElementSource(el);
+          fonte.connect(destinoAudio);
+        }catch(e){}
+      });
+      destinoAudio.stream.getAudioTracks().forEach(function(t){trilhas.push(t);});
+      if(audioCtx.state==="suspended") await audioCtx.resume();
+    }
+  }catch(e){ /* segue só com imagem se o áudio falhar */ }
+
+  var mime="";
+  ["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].forEach(function(m){
+    if(!mime && window.MediaRecorder && MediaRecorder.isTypeSupported(m)) mime=m;
+  });
+  var gravador;
+  try{
+    gravador=new MediaRecorder(new MediaStream(trilhas),mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined);
+  }catch(e){
+    status.textContent="Não consegui iniciar a exportação neste navegador. Tente no Chrome ou peça a montagem no chat do Muse.";
+    encerrarExportacao(); return;
+  }
+  var pedacosVideo=[];
+  gravador.ondataavailable=function(e){ if(e.data && e.data.size) pedacosVideo.push(e.data); };
+  var gravacaoPronta=new Promise(function(r){ gravador.onstop=r; });
+  gravador.start(250);
+
+  var indiceAudio=0;
+  function tocarProximoAudio(){
+    if(cancelarExport || indiceAudio>=audios.length) return;
+    audioEl.src=audios[indiceAudio].url;
+    indiceAudio++;
+    audioEl.onended=tocarProximoAudio;
+    var p=audioEl.play(); if(p && p.catch) p.catch(function(){});
+  }
+  if(audios.length) tocarProximoAudio();
+
+  function atualizarProgresso(extra){
+    var pct=total>0?Math.min(100,((decorrido+(extra||0))/total)*100):0;
+    barra.style.width=pct+"%";
+  }
+
+  for(var vi=0; vi<visuais.length && !cancelarExport; vi++){
+    var item=visuais[vi];
+    status.textContent="Exportando item "+(vi+1)+" de "+visuais.length+": "+item.file.name;
+    if(item.tipo==="imagem"){
+      var img=item.img;
+      if(!img){
+        img=await new Promise(function(res){
+          var i2=new Image(); i2.onload=function(){res(i2);}; i2.onerror=function(){res(null);}; i2.src=item.url;
+        });
+        item.img=img;
+      }
+      var inicio=performance.now(), durMs=segFoto*1000;
+      while(!cancelarExport && performance.now()-inicio<durMs){
+        var prog=(performance.now()-inicio)/durMs;
+        ctx.fillStyle="#0b2a6b"; ctx.fillRect(0,0,W,H);
+        if(img) desenharCobertura(ctx,img,img.naturalWidth,img.naturalHeight,W,H,1+prog*.06);
+        desenharTituloMontagem(ctx,W,H);
+        atualizarProgresso(prog*segFoto);
+        await esperar(33);
+      }
+      decorrido+=segFoto;
+    }else{
+      await new Promise(function(resolver){
+        var terminou=false;
+        function fim(){ if(!terminou){ terminou=true; resolver(); } }
+        videoEl.onended=fim;
+        videoEl.onerror=fim;
+        videoEl.src=item.url;
+        videoEl.currentTime=0;
+        var tocando=videoEl.play();
+        if(tocando && tocando.catch) tocando.catch(function(){});
+        (function desenhar(){
+          if(terminou) return;
+          if(cancelarExport){ videoEl.pause(); fim(); return; }
+          if(videoEl.videoWidth){
+            ctx.fillStyle="#000000"; ctx.fillRect(0,0,W,H);
+            desenharCobertura(ctx,videoEl,videoEl.videoWidth,videoEl.videoHeight,W,H,1);
+            desenharTituloMontagem(ctx,W,H);
+          }
+          atualizarProgresso(videoEl.currentTime||0);
+          if(videoEl.ended){ fim(); return; }
+          requestAnimationFrame(desenhar);
+        })();
+        setTimeout(fim,((item.duracao||10)+5)*1000);
+      });
+      decorrido+=(item.duracao||videoEl.duration||5);
+      videoEl.pause();
+    }
+    atualizarProgresso(0);
+  }
+
+  audioEl.pause(); videoEl.pause();
+  try{ gravador.stop(); }catch(e){}
+  await gravacaoPronta;
+  if(audioCtx){ try{ await audioCtx.close(); }catch(e){} }
+
+  if(cancelarExport){
+    status.textContent="Exportação cancelada. Seus arquivos continuam na lista para tentar de novo.";
+  }else{
+    var tipoFinal=gravador.mimeType||mime||"video/webm";
+    var blob=new Blob(pedacosVideo,{type:tipoFinal});
+    var url=URL.createObjectURL(blob);
+    var ext=tipoFinal.indexOf("mp4")>-1?"mp4":"webm";
+    $("mont-video-final").src=url;
+    var baixar=$("mont-baixar");
+    baixar.href=url; baixar.setAttribute("download","video-bacana."+ext);
+    $("mont-resultado").style.display="block";
+    barra.style.width="100%";
+    status.textContent="Vídeo montado pronto! Assista abaixo e baixe o arquivo.";
+    toast("Vídeo montado pronto para baixar!");
+    $("mont-resultado").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  encerrarExportacao();
+  function encerrarExportacao(){
+    exportando=false;
+    $("mont-exportar").disabled=false;
+    $("mont-cancelar").style.display="none";
+    setTimeout(function(){ barraCaixa.classList.remove("visivel"); },1200);
+  }
+}
+
+/* ---------- baixar o site para o GitHub ---------- */
+$("baixar-site").addEventListener("click",function(){
+  var clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll("input,textarea,select").forEach(function(campo){
+    if(campo.tagName==="TEXTAREA") campo.textContent="";
+    campo.removeAttribute("value");
+  });
+  clone.querySelectorAll("img,video,audio").forEach(function(el){ el.removeAttribute("src"); });
+  ["img-refs-lista","vid-refs-lista","mont-lista"].forEach(function(id){
+    var el=clone.querySelector("#"+id); if(el) el.innerHTML="";
+  });
+  ["img-sucesso","vid-sucesso","voz-sucesso","img-pedido-caixa","vid-pedido-caixa","voz-pedido-caixa"].forEach(function(id){
+    var el=clone.querySelector("#"+id); if(el) el.classList.remove("visivel");
+  });
+  var toastClone=clone.querySelector("#toast");
+  if(toastClone){ toastClone.textContent=""; toastClone.classList.remove("visivel"); }
+  clone.querySelectorAll("a").forEach(function(a){
+    var href=a.getAttribute("href")||"";
+    if(href.indexOf("blob:")===0) a.setAttribute("href","#");
+  });
+  ["mont-resultado","voz-audio-caixa","voz-chave-resultado","rot-resultados","capa-foto-acoes","voz-parar","mont-cancelar"].forEach(function(id){
+    var el=clone.querySelector("#"+id); if(el) el.style.display="none";
+  });
+  var gravarClone=clone.querySelector("#voz-gravar");
+  if(gravarClone) gravarClone.style.display="";
+  var tituloClone=clone.querySelector("#capa-titulo");
+  if(tituloClone) tituloClone.textContent="BRASIL NO CENTRO DA VIRADA";
+  var subClone=clone.querySelector("#capa-subtitulo");
+  if(subClone) subClone.setAttribute("value","Canal BACANA • Professor Flávio");
+  var fotoNomeClone=clone.querySelector("#capa-foto-nome");
+  if(fotoNomeClone) fotoNomeClone.textContent="Toque para enviar a foto";
+  var html="<!doctype html>\n"+clone.outerHTML;
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="index.html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast("index.html baixado! Envie para o repositório no GitHub.");
+});
+
+/* ---------- início ---------- */
+desenharCapa();
+prepararCanvasMontagem();
+renderizarMontagem();
+})();
+</script>
+</body>
+</html>
